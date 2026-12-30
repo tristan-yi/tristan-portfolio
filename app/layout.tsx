@@ -5,7 +5,6 @@ import { Providers } from "@/components/providers";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { AnalyticsUnlock } from "@/components/analytics-unlock";
 import { AdminProvider } from "@/components/admin-provider";
-import { IntroAnimation } from "@/components/intro-animation";
 
 // Modern, friendly sans for body text
 const geistSans = Plus_Jakarta_Sans({
@@ -25,17 +24,20 @@ const displayFont = Space_Grotesk({
   subsets: ["latin"],
 });
 
-// Next puts /favicon.ico?... first in <head>; `app/favicon.ico` is that file (copy of public/icon.png when you change the art).
-/** Resolves OG URLs on the active host (Vercel preview, production, or custom domain). */
-function getMetadataBase(): URL {
-  const raw =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
-    (process.env.NODE_ENV === "production" ? "https://tristanyi.vercel.app" : "http://localhost:3000");
-  return new URL(raw.endsWith("/") ? raw.slice(0, -1) : raw);
-}
+// Public share cards should resolve on the custom domain, even on Vercel.
+const site = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://tristanyi.com");
+const title = "Tristan Yi · CS at Duke";
+const description = "My software projects, photography, travels, and what I’m listening to.";
+const shareImage = {
+  url: new URL("/tristan-yi-night.png", site),
+  alt: "Tristan Yi, CS at Duke and software engineer, under a red moon above Duke Chapel.",
+  width: 1200,
+  height: 630,
+  type: "image/png",
+};
 
 export const metadata: Metadata = {
+  metadataBase: site,
   title: "Tristan Yi's Portfolio",
   description: "Personal website of Tristan Yi - Computer Science and Statistics student at Duke University",
   icons: {
@@ -44,28 +46,20 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png", sizes: "512x512", type: "image/png" }],
   },
   openGraph: {
-    title: "Tristan Yi's Portfolio",
-    description: "Personal portfolio of Tristan Yi - Computer Science and Statistics student at Duke University",
-    url: "/",
-    siteName: "Tristan Yi's Portfolio",
-    images: [
-      {
-        url: "/og-thumbnail.png",
-        width: 1024,
-        height: 571,
-        alt: "Tristan Yi's Portfolio",
-      },
-    ],
+    title,
+    description,
+    url: site,
+    siteName: "Tristan Yi",
+    images: [shareImage],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tristan Yi's Portfolio",
-    description: "Personal portfolio of Tristan Yi - Computer Science and Statistics student at Duke University",
-    images: ["/og-thumbnail.png"],
+    title,
+    description,
+    images: [shareImage],
   },
-  metadataBase: getMetadataBase(),
 };
 
 export const viewport: Viewport = {
@@ -89,7 +83,6 @@ export default function RootLayout({
         <Providers>
           <AnalyticsTracker />
           <AnalyticsUnlock />
-          <IntroAnimation />
           <AdminProvider>
             {children}
           </AdminProvider>

@@ -1,5 +1,7 @@
 "use client";
 
+import { ProjectPreview } from "./project-preview";
+import css from "./portfolio.module.css";
 import { ExternalLink, Plus, Trash2, GripVertical } from "lucide-react";
 import { EditableText } from "./editable-text";
 import { EditableImage } from "./editable-image";
@@ -93,92 +95,44 @@ export function ProjectsSection() {
   const orderedProjects = projDrag.orderedItems;
 
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="mb-8 sm:mb-12">
-        <EditableText contentKey="section.projects.label" defaultValue="Portfolio" as="p" className="text-sm sm:text-base uppercase tracking-[0.2em] text-muted-foreground/50 mb-2" />
-        <div className="flex items-baseline gap-2 sm:gap-4 flex-wrap">
-          <EditableText contentKey="section.projects.title" defaultValue="Projects" as="h2" className="text-3xl sm:text-5xl md:text-6xl font-bold text-foreground" />
-          <EditableText contentKey="section.projects.subtitle" defaultValue="2x Hackathon Winner" as="span" className="text-sm sm:text-base text-muted-foreground/40" />
-          {isAdmin && (
-            <button
-              onClick={addProject}
-              className="ml-2 p-1.5 rounded border border-dashed border-primary/40 text-primary/60 hover:text-primary hover:border-primary transition-colors"
-              title="Add project"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+    <div className={css.projects}>
+      <div className={css.projectHead}>
+        <header>
+          <EditableText contentKey="section.projects.title" defaultValue="projects" as="h2" className={css.title}/>
+          <EditableText contentKey="section.projects.subtitle" defaultValue="2x Hackathon Winner" className={css.badge}/>
+          {isAdmin && <button className={css.plus} aria-label="Add project" onClick={addProject}><Plus size={16}/></button>}
+        </header>
       </div>
-
-      <div className="space-y-0 divide-y divide-border">
+      <div className={css.list}>
         {orderedProjects.map((p, i) => {
-          const origIdx = projects.indexOf(p);
-          const key = getKey(p, origIdx);
-          const tagsStr = getContent(`${key}.tags`, p.tags.join(", "));
-          const displayTags = tagsStr.split(",").map(t => t.trim()).filter(Boolean);
-
+          const key = getKey(p, projects.indexOf(p));
+          const tags = getContent(`${key}.tags`, p.tags.join(", ")).split(",").map(t => t.trim()).filter(Boolean);
           return (
-            <div
-              key={key}
-              className={`py-8 first:pt-0 last:pb-0 group relative ${projDrag.overIdx === i && projDrag.dragIdx !== i ? "drag-over" : ""}`}
-              {...projDrag.bindDropTarget(i)}
-            >
-              {isAdmin && (
-                <div
-                  className="absolute top-8 -left-9 z-10 drag-handle p-1.5 rounded-lg hover:bg-muted transition-colors flex items-center touch-none"
-                  title="Drag to reorder"
-                  {...projDrag.bindDragHandle(i)}
-                >
-                  <GripVertical className="h-4 w-4 text-muted-foreground/40" />
-                </div>
-              )}
-              {isAdmin && p.isCustom && (
-                <button
-                  onClick={() => removeProject(p.customId!)}
-                  className="absolute top-8 right-0 p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              )}
-              <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-8">
-                <div className="md:w-40 shrink-0">
-                  <EditableText contentKey={`${key}.date`} defaultValue={p.date} as="p" className="text-base font-mono text-muted-foreground/50" />
-                  {(p.award || p.isCustom) && (
-                    <EditableText contentKey={`${key}.award`} defaultValue={p.award || "Award"} as="p" className="text-base text-foreground/70 mt-1 font-medium" />
-                  )}
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-baseline gap-2 sm:gap-3 flex-wrap">
-                    <EditableText contentKey={`${key}.title`} defaultValue={p.title} as="h3" className="text-2xl sm:text-3xl font-bold text-foreground" />
-                    <EditableText contentKey={`${key}.subtitle`} defaultValue={p.subtitle} as="span" className="text-base sm:text-lg text-muted-foreground" />
-                  </div>
-
-                  <EditableText contentKey={`${key}.desc`} defaultValue={p.description} as="p" className="text-base sm:text-lg text-muted-foreground mt-2 leading-relaxed" multiline />
-
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-3">
-                    <div className="flex flex-wrap gap-1.5">
-                      {isAdmin ? (
-                        <EditableText contentKey={`${key}.tags`} defaultValue={p.tags.join(", ")} as="span" className="text-sm sm:text-base text-muted-foreground" />
-                      ) : (
-                        displayTags.map((t) => (
-                          <span key={t} className="text-sm sm:text-base px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-border text-muted-foreground">{t}</span>
-                        ))
-                      )}
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors ml-auto">
-                      <EditableImage contentKey={`${key}.logo`} defaultSrc={p.link?.logo || ""} alt={p.link?.label || p.title} className="h-5 w-auto" />
-                      {p.link && p.link.href !== "#" && (
-                        <a href={p.link.href} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
+            <article key={key} className={`${css.row} ${projDrag.overIdx === i && projDrag.dragIdx !== i ? "drag-over" : ""}`} {...projDrag.bindDropTarget(i)}>
+              {isAdmin && <>
+                <div className={css.handle} {...projDrag.bindDragHandle(i)}><GripVertical size={16}/></div>
+                {p.isCustom && <button aria-label="Remove project" onClick={() => removeProject(p.customId!)} className={css.remove}><Trash2 size={13}/></button>}
+              </>}
+              <div className={css.byline}>
+                <EditableText contentKey={`${key}.date`} defaultValue={p.date} className={css.date}/>
+                {(p.award || p.isCustom) && <EditableText contentKey={`${key}.award`} defaultValue={p.award || (isAdmin ? "Award" : "")} className={css.award}/>}
+              </div>
+              <div className={css.projectName}>
+                {isAdmin ? <EditableText contentKey={`${key}.title`} defaultValue={p.title} as="h3" className={css.projectTitle}/> :
+                  <div className={css.projectTitle}><ProjectPreview title={getContent(key+".title",p.title)}/></div>}
+                <div className={css.meta}>
+                  <EditableImage contentKey={`${key}.logo`} defaultSrc={p.link?.logo || ""} alt="" className={css.logo}/>
+                  {p.link?.href && p.link.href !== "#" && <a aria-label={`Open ${getContent(key+".title", p.title)}`} href={p.link.href} target="_blank" rel="noopener noreferrer" className={css.jump}><ExternalLink size={19}/></a>}
                 </div>
               </div>
-            </div>
+              <div className={css.projectInfo}>
+              <EditableText contentKey={`${key}.subtitle`} defaultValue={p.subtitle} as="p" className={css.maker}/>
+              <EditableText contentKey={`${key}.desc`} defaultValue={p.description} as="p" className={css.copy} multiline/>
+              <div className={css.tags}>
+                {isAdmin ? <EditableText contentKey={`${key}.tags`} defaultValue={p.tags.join(", ")} /> : tags.map((tag, n) => <span key={n}>{tag}</span>)}
+              </div>
+              </div>
+            </article>
           );
         })}
       </div>

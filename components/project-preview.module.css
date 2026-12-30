@@ -1,0 +1,55 @@
+.trigger {cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;text-align:left;letter-spacing:inherit}
+.trigger svg {color:var(--quiet);opacity:.72;flex:none}
+@media(width < 48rem),(pointer:coarse) {
+  .trigger {min-height:44px;touch-action:manipulation}
+  .trigger:active {color:var(--ember)}
+}
+.trigger:is(:hover,:focus-visible) svg {color:var(--ember);opacity:1}
+.float {position:fixed;inset:0 auto auto 0;z-index:60;width:clamp(255px,24vw,355px);pointer-events:none;will-change:transform;transform:translateX(-130%)}
+.surface {container-type:inline-size;border-radius:12px;overflow:hidden;box-shadow:0 22px 62px #07040966,0 1px 0 #fff2;isolation:isolate}
+.surface>div {font:500 4.1cqw/1.4 Arial,sans-serif;text-align:center;letter-spacing:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.surface strong {font-size:9cqw;line-height:1.06;letter-spacing:-.05em}
+.dialog {margin:auto;width:min(92vw,560px);max-height:90dvh;background:transparent;color:#fff5ee;text-transform:none}
+.dialog:has(.devils,.help) {width:min(85vw,390px)}
+.dialog::backdrop {background:#09060ad9;backdrop-filter:blur(11px)}
+.dialog header {display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;font-size:1.2rem;letter-spacing:-.035em}
+.dialog button {cursor:pointer;padding:12px}
+:global(html):has(.dialog[open]) {overflow:hidden}
+.help {background:linear-gradient(#1a202c,#2d3748);color:white;padding:10cqw 0}
+.help strong {margin-bottom:10cqw}
+.help span {width:76%;border-radius:3cqw;padding:6cqw;margin:2cqw 0;font-weight:700;font-size:5.5cqw;background:linear-gradient(45deg,#e63946,#dc2626)}
+.help span:nth-child(3) {background:linear-gradient(45deg,#16a34a,#0f9d58)}
+.help span:last-child {background:linear-gradient(45deg,#2563eb,#1d4ed8)}
+.devils {background:linear-gradient(#1a0000,#4a0000,#800000);color:white;padding:10cqw 0}
+.devils strong,.devils svg {color:#ff3939}
+.devils>svg {height:14cqw;width:14cqw;margin-bottom:4cqw}
+.devils p {margin:2cqw auto 7cqw;opacity:.8}
+.devils div {display:flex;width:90%;gap:3cqw}
+.devils span {flex:1;display:flex;flex-direction:column;gap:2cqw;align-items:center;background:linear-gradient(#4a0000,#800000);border:1px solid #ff393955;color:#fffd;padding:6cqw 3cqw;border-radius:4cqw;font-size:3.5cqw}
+.devils span svg {width:9cqw;height:9cqw}
+.devils b {font-size:4.6cqw;color:white}
+.excess {background:#fafaf9;padding:8cqw 6cqw;color:#1c1917}
+.excess p {margin:3cqw 0 6cqw;font-size:4cqw;color:#57534e}
+.excess div {background:#fff;padding:4cqw;width:100%;box-shadow:0 3px 6px #0001;text-align:left;font-size:3.5cqw}
+.excess span {display:flex;align-items:center;justify-content:space-between;margin-top:2cqw;border:1px solid #ddd;padding-left:2cqw;color:#888}
+.excess b {color:white;background:#0d9488;padding:2cqw 3cqw}
+.frames,.sync {position:relative;background:#18161b;color:#fff6ed;padding:8cqw 0;min-height:63cqw}
+.frames>div,.sync>div {display:flex;align-items:center;justify-content:center;gap:1cqw;margin:6cqw 0;position:relative}
+.frames span {width:14cqw;height:16cqw;border:1px solid #ffffff26;background:linear-gradient(125deg,#3e242d,#ae523e)}
+.frames span:after {content:"";display:block;width:6cqw;aspect-ratio:1;border-radius:50%;margin:6cqw 0 0 2cqw;background:#ffc28a}
+.frames span:nth-child(even):after {margin:3cqw 0 0 5cqw}
+.frames div:after {content:"";position:absolute;width:1px;left:47%;height:125%;background:white;box-shadow:0 0 6px #fff}
+.sync svg {width:10cqw;height:10cqw;margin-inline:1.5cqw;color:#ffae92}
+.sync span {width:12cqw;height:1px;background:#ffae92}
+@media(prefers-reduced-motion:no-preference) {
+  .float .surface,.dialog[open] .surface {animation:unfold .3s cubic-bezier(.2,.8,.23,1) both}
+  .frames div:after {animation:scan 2.8s linear infinite}
+  .sync svg {animation:publish 2.6s ease-in-out infinite}
+  .sync svg:nth-child(3){animation-delay:.35s}
+  .sync svg:nth-child(4){animation-delay:.55s}
+  .sync svg:nth-child(5){animation-delay:.75s}
+  .sync svg:last-child{animation-delay:.98s}
+  @keyframes unfold {from{opacity:0;transform:scale(.92) translateY(10px)}}
+  @keyframes scan {from {left:0}to {left:100%}}
+  @keyframes publish {0%,52%,100%{opacity:.5}28%{opacity:1;transform:translateY(-4px)}}
+}

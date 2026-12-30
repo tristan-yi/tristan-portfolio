@@ -1,73 +1,12 @@
-# Get Your Spotify Refresh Token (Without Adding More URLs)
+# Reconnect the Music section
 
-## Method 1: Use Spotify's Web API Console (Easiest)
+1. In the [Spotify developer dashboard](https://developer.spotify.com/dashboard), select the portfolio app. Register `http://127.0.0.1:8888/callback` exactly and save. Rotate the old client secret if it has ever appeared in Git history.
+2. Set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in the ignored file `.env.local`. Keep both on the server.
+3. From the project root run `node get-spotify-token.js` and visit [the local connection page](http://127.0.0.1:8888/connect) on the same Mac. Approve the account whose listening activity should appear publicly. The helper listens for one hour. If you get a redirect mismatch, add the exact callback above as a separate entry, click Add and Save, and start the connection again. The local helper verifies access to top artists and saves `SPOTIFY_REFRESH_TOKEN` without displaying it. It asks only for top items and current playback. These are displayed publicly on the portfolio.
+4. Check the [local music section](http://127.0.0.1:3117/#music). Restart the development server if it has not reloaded the environment. For production follow [Vercel setup](VERCEL_SETUP.md).
 
-1. Go to: https://developer.spotify.com/console/get-users-top-artists-and-tracks/
-2. Click **"GET TOKEN"**
-3. Check all the scopes you need:
-   - `user-read-email`
-   - `user-top-read`
-   - `user-read-currently-playing`
-   - `user-read-recently-played`
-   - `playlist-read-private`
-4. Click **"Request Token"**
-5. You'll get an **Access Token** (not refresh token yet)
-6. Open a terminal and run this command (replace YOUR_ACCESS_TOKEN):
+Spotify [expires authorizations after six months](https://developer.spotify.com/blog/2026-06-18-refresh-token-expiration). Repeat steps 3 and 4 on expiry or revocation. Never commit credentials or paste them into chat.
 
-```bash
-curl -X POST "https://accounts.spotify.com/api/token" \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=refresh_token&refresh_token=YOUR_REFRESH_TOKEN"
-```
+The portfolio checks the account's top tracks every five minutes and checks the currently playing song every 15 seconds while the page is visible. The bottom-right panel lists up to 50 tracks for the selected period and shows the current song or top-ranked track by default. Visitors can browse without signing in. The music section shows the first five. Spotify controls the rankings. If a refresh fails, the site can show the last successful result for up to 30 minutes before displaying an unavailable message.
 
-Actually, the web console doesn't give refresh tokens...
-
-## Method 2: Manual Authorization (Works!)
-
-### Step 1: Get Authorization Code
-
-Open this URL in your browser (all one line):
-
-```
-https://accounts.spotify.com/authorize?client_id=7eb0f40d7b0a44768482b1787c28a930&response_type=code&redirect_uri=https://tristanyi.vercel.app/api/auth/callback/spotify&scope=user-read-email%20user-top-read%20user-read-currently-playing%20user-read-recently-played%20playlist-read-private
-```
-
-### Step 2: You'll be redirected to your Vercel URL (which doesn't exist yet, that's okay!)
-
-The URL will look like:
-```
-https://tristanyi.vercel.app/api/auth/callback/spotify?code=AQD...
-```
-
-**Copy the entire code after `?code=`** (it's long!)
-
-### Step 3: Exchange code for refresh token
-
-Open terminal and run (replace YOUR_CODE with the code you copied):
-
-```bash
-curl -X POST https://accounts.spotify.com/api/token \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=authorization_code" \
-  -d "code=YOUR_CODE" \
-  -d "redirect_uri=https://tristanyi.vercel.app/api/auth/callback/spotify" \
-  -d "client_id=7eb0f40d7b0a44768482b1787c28a930" \
-  -d "client_secret=4aefae3b129640908d05a9de6aa7ce37"
-```
-
-### Step 4: You'll get JSON back with your refresh_token!
-
-Copy the `refresh_token` value and add it to your `.env.local`:
-
-```
-SPOTIFY_REFRESH_TOKEN=your_refresh_token_here
-```
-
-### Step 5: Restart your dev server
-
-```bash
-npm run dev -- --turbopack
-```
-
-Done! Your Spotify data will now load automatically for all visitors!
-
+When Spotify rotates a refresh token the local server keeps the replacement encrypted in the ignored file `.env.spotify-session`. The original authorization in `.env.local` selects the session. A new authorization supersedes the previous one. Never commit either file.

@@ -1,0 +1,23 @@
+.scene { position:relative; width:100%; aspect-ratio:360/260; isolation:isolate; }
+.scene svg { width:100%; height:100%; }
+.scene:not([data-view=library]) { mask-image:linear-gradient(to right,transparent,black 11%,black 87%,transparent),linear-gradient(transparent,black 23%,black 82%,transparent);mask-composite:intersect; }
+.scene:not([data-view=library]):after { content:""; position:absolute; inset:0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='135' height='135'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.26' d='M0 0h135v135H0z'/%3E%3C/svg%3E");mix-blend-mode:overlay;pointer-events:none;}
+.sleep {position:absolute;bottom:12.6%;left:53%;width:29%;filter:grayscale(1) sepia(.75) brightness(.58) drop-shadow(-2px -1px 1px #cc493d88);image-rendering:pixelated;transition:filter .55s}
+.scene:hover .sleep {filter:grayscale(.2) sepia(.4) brightness(.9) drop-shadow(-2px -1px 2px #ed634b99)}
+@media(prefers-reduced-motion:no-preference) {
+  .steam {animation:steam 4s ease-out infinite}
+  .signal {animation:blink 3.7s ease-in-out infinite}
+  .wing {animation:soar 6.5s ease-in-out infinite;transform-origin:227px 112px}
+  .kite {animation:glide 8s ease-in-out infinite;transform-origin:220px 110px}
+  .clouds {animation:drift 34s ease-in-out infinite alternate}
+}
+@keyframes drift { from {transform:translateX(-20px)}to{transform:translateX(24px)} }
+@keyframes soar {0%,55%,100%{transform:skewX(0) scaleY(1)}65%{transform:skewX(-17deg) scaleY(.56)}76%{transform:skewX(5deg) scaleY(1.1)}}
+@keyframes steam {0%{opacity:0;transform:translateY(4px)}30%{opacity:.6}100%{opacity:0;transform:translate(5px,-15px)}}
+@keyframes blink {0%,80%,100%{opacity:.25}88%{opacity:1;filter:drop-shadow(0 0 4px #fc5736)}}
+@keyframes glide {0%,100%{transform:translate(-8px,2px) rotate(3deg)}50%{transform:translate(9px,-9px) rotate(-4deg)}}
+.wave {opacity:0;vector-effect:non-scaling-stroke;transform-origin:109px 33px}
+@media(prefers-reduced-motion:no-preference){
+  .wave {animation:broadcast 1.65s ease-out both}
+  @keyframes broadcast {from{transform:scale(.32);opacity:1}to{transform:scale(6);opacity:0}}
+}

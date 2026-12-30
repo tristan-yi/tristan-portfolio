@@ -239,11 +239,11 @@ export function GoalsChecklist({ isOpen, onClose }: GoalsChecklistProps) {
   const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
-    <div className="fixed inset-0 z-[100] bg-background flex flex-col">
+    <div role="dialog" aria-modal="true" aria-label="Goals checklist" className="fixed inset-0 z-[100] bg-background flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
         <div className="flex items-center gap-3">
-          <Target className="h-6 w-6 text-primary" />
+          <Target className="h-6 w-6 text-[var(--ember)]" />
           <h2 className="text-2xl font-bold">2026 Goals</h2>
           {isAdmin && (
             <Badge variant="outline" className="text-xs border-primary/50 text-primary">
@@ -263,7 +263,7 @@ export function GoalsChecklist({ isOpen, onClose }: GoalsChecklistProps) {
               Add Goal
             </Button>
           )}
-          <Button variant="ghost" size="icon" onClick={onClose}>
+          <Button aria-label="Close goals checklist" variant="ghost" size="icon" onClick={onClose}>
             <X className="h-5 w-5" />
           </Button>
         </div>
@@ -304,7 +304,7 @@ export function GoalsChecklist({ isOpen, onClose }: GoalsChecklistProps) {
             </div>
             <div className="h-2.5 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-primary rounded-full transition-all duration-700 ease-out"
+                className="h-full bg-[#d65339] rounded-full transition-all duration-700 ease-out"
                 style={{ width: `${progress}%` }}
               />
             </div>

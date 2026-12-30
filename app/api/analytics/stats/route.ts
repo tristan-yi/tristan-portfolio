@@ -1,86 +1,35 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getAnalyticsStats, resetAnalytics, getAllVisitors } from '@/lib/analytics';
+import { NextRequest, NextResponse } from "next/server";
+import { getAnalyticsStats, getAllVisitors } from "@/lib/analytics";
 
-// Force dynamic rendering - database operations and cookies require runtime access
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+const headers = {"Cache-Control":"private, no-store"};
+const allowed = (request:NextRequest) => request.cookies.get("analytics_unlocked")?.value === "true";
+const error = (status:number) => NextResponse.json({error:status === 401 ? "Unauthorized" : "Report unavailable"},{status,headers});
 
-export async function GET(req: NextRequest) {
+function range(value:unknown) {
+  const days = Number(value ?? 30);
+  return [0,7,30,90].includes(days) ? days : 30;
+}
+
+export async function GET(request:NextRequest) {
+  if (!allowed(request)) return error(401);
   try {
-    // Check for analytics_unlocked cookie
-    const cookies = req.headers.get('cookie') || '';
-    const isUnlocked = cookies.includes('analytics_unlocked=true');
-    
-    if (!isUnlocked) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    
-    // Use nextUrl instead of req.url to avoid static generation issues
-    const days = parseInt(req.nextUrl.searchParams.get('days') || '30', 10);
-    
-    const stats = await getAnalyticsStats(days);
-    return NextResponse.json(stats);
-  } catch (error: any) {
-    console.error('Error fetching analytics:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch analytics' },
-      { status: 500 }
-    );
+    const report = await getAnalyticsStats(range(request.nextUrl.searchParams.get("days")));
+    return NextResponse.json(report,{headers});
+  } catch {
+    return error(503);
   }
 }
 
-export async function DELETE(req: NextRequest) {
+// Existing visitor pagination contract. Only reads records.
+export async function POST(request:NextRequest) {
+  if (!allowed(request)) return error(401);
   try {
-    // Check for analytics_unlocked cookie
-    const cookies = req.headers.get('cookie') || '';
-    const isUnlocked = cookies.includes('analytics_unlocked=true');
-    
-    if (!isUnlocked) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    
-    await resetAnalytics();
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error('Error resetting analytics:', error);
-    return NextResponse.json(
-      { error: 'Failed to reset analytics' },
-      { status: 500 }
-    );
+    const params = await request.json();
+    const limit = Math.max(1,Math.min(100,Math.trunc(Number(params.limit)) || 12));
+    const offset = Math.max(0,Math.trunc(Number(params.offset)) || 0);
+    return NextResponse.json(await getAllVisitors(range(params.days),limit,offset),{headers});
+  } catch {
+    return error(503);
   }
 }
-
-// Get all visitors endpoint
-export async function POST(req: NextRequest) {
-  try {
-    // Check for analytics_unlocked cookie
-    const cookies = req.headers.get('cookie') || '';
-    const isUnlocked = cookies.includes('analytics_unlocked=true');
-    
-    if (!isUnlocked) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    
-    let body: { days?: string | number; limit?: string | number; offset?: string | number } = {};
-    try {
-      body = await req.json();
-    } catch (e) {
-      // If body is empty, use defaults
-      body = {};
-    }
-    
-    const days = parseInt(String(body.days || '30'), 10);
-    const limit = parseInt(String(body.limit || '100'), 10);
-    const offset = parseInt(String(body.offset || '0'), 10);
-    
-    const result = await getAllVisitors(days, limit, offset);
-    return NextResponse.json(result);
-  } catch (error: any) {
-    console.error('Error fetching visitors:', error);
-    console.error('Error details:', error.message, error.stack);
-    return NextResponse.json(
-      { error: 'Failed to fetch visitors', details: error.message },
-      { status: 500 }
-    );
-  }
-}
-

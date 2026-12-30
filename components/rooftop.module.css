@@ -1,0 +1,52 @@
+.perch {position:absolute;bottom:0;right:0;width:clamp(410px,35vw,62vh);pointer-events:none;color:#09090b}
+.cat {transform-origin:315px 101px}
+.cat:focus-visible {outline:1px solid var(--ember)}
+.running {visibility:hidden}
+@media(prefers-reduced-motion:no-preference) {
+  .cat {pointer-events:auto;cursor:pointer}
+  .tail {transform-origin:328px 96px;animation:sway 6s ease-in-out infinite}
+  .head {transform-origin:307px 69px;transform:scaleX(var(--face,1)) rotate(var(--gaze,0deg));transition:transform .28s ease-out}
+  .neck {
+    transform-origin:307px 69px;
+    transform:translate(calc(-18px * var(--reach,0)),calc(16px * var(--reach,0))) rotate(calc(-16deg * var(--reach,0)));
+  }
+  .base {transform-origin:328px 96px;transform:translateY(calc(-8px * var(--reach,0))) rotate(calc(-26deg * var(--reach,0)))}
+  [data-watching] .head {
+    transform:scaleX(var(--toward)) rotate(var(--lift));
+    transition:transform .44s cubic-bezier(.26,.72,.28,1);
+  }
+  .sitting {transform-origin:311px 102px;transition:transform .42s ease}
+  [data-watching] .sitting {transform:scaleY(1.08)}
+  [data-running] .cat {animation:dash 2.65s linear both;pointer-events:none}
+  [data-running] .sitting {animation:hide 2.65s steps(1) both}
+  [data-running] .running {animation:show 2.65s steps(1) both}
+  [data-running] .fore {animation:stride .19s ease-in-out infinite alternate;transform-origin:320px 85px}
+  [data-running] .hind {animation:kick .19s ease-in-out infinite alternate;transform-origin:300px 85px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .cat {pointer-events:auto;cursor:pointer}
+  [data-looking] .head {transform-origin:307px 69px;transform:scaleX(-1)}
+}
+@keyframes sway { 0%,40%,100%{transform:rotate(0deg)} 60%{transform:rotate(12deg)} 78%{transform:rotate(-4deg)} }
+@keyframes hide {0%,86%,100%{visibility:visible}7%{visibility:hidden}}
+@keyframes show {0%,86%,100%{visibility:hidden}7%{visibility:visible}}
+@keyframes stride {to{transform:rotate(64deg)}}
+@keyframes kick {to{transform:rotate(-81deg)}}
+@keyframes dash {
+  0%,100%{transform:none}
+  6% {transform:scale(1.08,.74)}
+  11% {transform:translate(24px,-10px)}
+  15% {transform:translate(51px,0)}
+  21% {transform:translate(90px,-31px) rotate(-18deg)}
+  25% {transform:translate(117px,-25px) rotate(-18deg)}
+  36%,48% {transform:translate(222px,-68px)}
+  49%,57% {transform:translate(222px,-68px) scaleX(-1)}
+  67% {transform:translate(118px,-25px) rotate(-18deg) scaleX(-1)}
+  73% {transform:translate(76px,-25px) scaleX(-1)}
+  78% {transform:translate(42px,0) scaleX(-1)}
+  82% {transform:translate(20px,-9px) scaleX(-1)}
+  85.9% {transform:scaleX(-1)}
+  86% {transform:scale(1.08,.8)}
+  92% {transform:scale(.98,1.03)}
+}
+@media(max-width:760px){.perch {width:min(85vw,410px)}}

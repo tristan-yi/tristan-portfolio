@@ -626,14 +626,14 @@ export function TravelMap({ isOpen, onClose }: TravelMapProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-background animate-fade-in">
+    <div role="dialog" aria-modal="true" aria-label="Travel map" className="fixed inset-0 z-[80] bg-background">
       <div className="h-full flex flex-col">
         {/* Loading State */}
         {loading && (
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
             <div className="text-center space-y-4">
               <div className="animate-spin h-12 w-12 border-4 border-primary border-t-transparent rounded-full mx-auto" />
-              <p className="text-lg text-muted-foreground">Loading cities I've been...</p>
+              <p className="text-lg text-muted-foreground">Loading places…</p>
             </div>
           </div>
         )}
@@ -643,22 +643,22 @@ export function TravelMap({ isOpen, onClose }: TravelMapProps) {
           <div className="container mx-auto flex items-center justify-between gap-2">
             <div className="flex-1 min-w-0">
               <h2 
-                className="text-lg md:text-xl font-bold bg-gradient-to-r from-primary via-purple-500 to-blue-500 bg-clip-text text-transparent truncate cursor-pointer select-none"
+                className="text-lg md:text-xl font-bold text-foreground truncate cursor-pointer select-none"
                 onClick={handleTitleTap}
                 title="Tap 5 times quickly for admin mode"
               >
-                Places I've Been ✈️
+                places I've been
               </h2>
               <div className="flex gap-1.5 mt-0.5 flex-wrap">
                 <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                  📍 {visitedCount}
+                  {visitedCount} places
                 </Badge>
                 <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                  🌎 {visitedCountries}
+                  {visitedCountries} countries
                 </Badge>
                 {visitedCountriesSet.has("USA") && (
                   <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                    🇺🇸 {visitedStates.size}
+                    {visitedStates.size} states
                   </Badge>
                 )}
               </div>
@@ -708,6 +708,7 @@ export function TravelMap({ isOpen, onClose }: TravelMapProps) {
                 variant="ghost"
                 size="icon"
                 onClick={onClose}
+                aria-label="Close travel map"
                 className="rounded-full hover:bg-primary/10 h-7 w-7 flex-shrink-0"
               >
                 <X className="h-4 w-4" />
@@ -717,17 +718,17 @@ export function TravelMap({ isOpen, onClose }: TravelMapProps) {
         </div>
 
         {/* Map and Photo Album Layout */}
-        <div className={`flex-1 relative overflow-hidden min-h-[70vh] md:min-h-[75vh] lg:min-h-[80vh] flex flex-col md:flex-row`}>
+        <div className={`flex-1 relative overflow-hidden min-h-0 flex flex-col md:flex-row`}>
           {/* Map Section - Adjusts width when photo panel is open */}
-          <div className={`relative overflow-hidden transition-all duration-300 flex-shrink-0 ${selectedLocation ? 'w-full h-[50vh] md:h-full md:w-1/2 lg:w-3/5' : 'w-full md:w-1/2 lg:w-3/5 h-full'}`}>
+          <div className="relative overflow-hidden shrink-0 w-full h-[50%] md:h-full md:w-1/2 lg:w-3/5">
           <div className="absolute inset-0">
               <div className="text-center pt-2 md:pt-4 pb-2 absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-background/90 to-transparent px-4 pointer-events-none">
               <p className="text-[10px] md:text-xs text-muted-foreground">
                 {adminMode 
                   ? "🎯 Click map to add location"
                   : viewMode === "world" 
-                    ? "🗺️ Click pins for photos"
-                    : "🗺️ Click pins for photos"}
+                    ? "Select a pin for photos"
+                    : "Select a pin for photos"}
               </p>
             </div>
             
@@ -776,11 +777,11 @@ export function TravelMap({ isOpen, onClose }: TravelMapProps) {
 
           {/* Photo Album Side Panel - Always visible on desktop */}
           {selectedLocation ? (
-            <div className="flex-shrink-0 w-full md:w-1/2 lg:w-2/5 md:border-l border-t md:border-t-0 border-border bg-background overflow-y-auto animate-slide-in-right h-[50vh] md:h-full flex flex-col relative z-10">
+            <div className="flex-shrink-0 w-full md:w-1/2 lg:w-2/5 md:border-l border-t md:border-t-0 border-border bg-background overflow-y-auto animate-slide-in-right h-[50%] md:h-full flex flex-col relative z-10">
               <div className="sticky top-0 bg-background/95 backdrop-blur-lg border-b p-2.5 md:p-3 z-10">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-lg md:text-xl font-bold bg-gradient-to-r from-primary via-purple-500 to-blue-500 bg-clip-text text-transparent truncate">
+                    <h3 className="text-lg md:text-xl font-bold text-foreground truncate">
                       {selectedLocation.name}
                     </h3>
                     <p className="text-xs md:text-sm text-muted-foreground mt-0.5 flex items-center gap-1.5">
@@ -1070,11 +1071,11 @@ export function TravelMap({ isOpen, onClose }: TravelMapProps) {
             </div>
           ) : (
             // State/Country Cards Panel when no location selected
-            <div className="flex-shrink-0 w-full md:w-1/2 lg:w-2/5 md:border-l border-t md:border-t-0 border-border bg-background overflow-y-auto h-[50vh] md:h-full flex flex-col relative">
+            <div className="flex-shrink-0 w-full md:w-1/2 lg:w-2/5 md:border-l border-t md:border-t-0 border-border bg-background overflow-y-auto h-[50%] md:h-full flex flex-col relative">
               <div className="sticky top-0 bg-background/95 backdrop-blur-lg border-b p-2.5 md:p-3 z-10">
                 <div className="flex items-center gap-1.5">
                   <MapPin className="h-4 w-4 text-primary" />
-                  <h3 className="text-lg md:text-xl font-bold bg-gradient-to-r from-primary via-purple-500 to-blue-500 bg-clip-text text-transparent">
+                  <h3 className="text-lg md:text-xl font-bold text-foreground">
                     Photos
                   </h3>
                 </div>
@@ -1222,7 +1223,7 @@ export function TravelMap({ isOpen, onClose }: TravelMapProps) {
               <div className="sticky top-0 bg-background/95 backdrop-blur-lg border-b p-4 md:p-6 z-10">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-primary via-purple-500 to-blue-500 bg-clip-text text-transparent truncate">
+                    <h3 className="text-2xl md:text-3xl font-bold text-foreground truncate">
                       {selectedRegionLocations[0].state || selectedRegionLocations[0].country}
                     </h3>
                     <p className="text-sm md:text-base text-muted-foreground mt-1">

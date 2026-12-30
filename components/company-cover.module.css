@@ -1,0 +1,77 @@
+.sky {display:none}
+.cover,.sky {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  flex:0 0 var(--cover-height);
+  background:
+    radial-gradient(ellipse 80% 86% at 76% 104%,var(--dusk),transparent 95%),
+    linear-gradient(150deg,var(--binding),var(--face));
+}
+/* The disc sets a little further with each role. */
+.cover::before,.sky::before {
+  content:"";
+  position:absolute;z-index:-1;
+  right:6%;bottom:calc(-31% - var(--i) * 3%);
+  height:85%;aspect-ratio:1;border-radius:50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.64' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.23' filter='url(%23n)' d='M0 0h140v140H0z'/%3E%3C/svg%3E"),
+    linear-gradient(#ff4b36,#cf1b23 39%,transparent 79%);
+  box-shadow:0 -10px 60px #e4292638;
+  opacity:.82;
+}
+.cover::after,.sky::after {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(transparent 62%, var(--face));
+}
+.word {
+  position:absolute;
+  top:6%;left:var(--inset);
+  font-family:var(--font-display),sans-serif;
+  letter-spacing:-.06em;
+  font-weight:700;
+  line-height:1.03;
+  text-transform:lowercase;
+  white-space:nowrap;
+  color:color-mix(in srgb,var(--paper) 18%,transparent);
+  user-select:none;
+}
+.mark {
+  position:absolute;bottom:10%;left:var(--inset);
+  display:grid;place-items:center;
+  width:clamp(44px,10.5cqw,59px);aspect-ratio:1;
+  background:color-mix(in srgb,var(--binding) 93%,var(--paper));
+  border:1px solid var(--line);
+  border-radius:11px;
+  box-shadow:0 4px 10px #0001;
+}
+:global(.dark) .mark:has(img[src*="CodePlusLogo"]) {background:#eeece8}
+.mark img {width:clamp(32px,8cqw,44px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:4px}
+
+@media(prefers-reduced-motion:no-preference) {
+  .cover {perspective:800px}
+  .word,.mark,.cover::before {transition:transform min(.49s,var(--duration)) var(--glide)}
+  .cover::before {transform:translate(calc(var(--pan-x,0) * -8px),calc(var(--pan-y,0) * -7px))}
+  .word {transform:translate3d(calc(var(--pan-x,0) * -14px),calc(var(--pan-y,0) * -10px),0)}
+  .mark {transform:translate3d(calc(var(--pan-x,0) * 12px),calc(var(--pan-y,0) * 10px),10px)}
+  [data-side=right] .word {transform:translate3d(14%,9%,-50px)}
+  [data-side=left] .word {transform:translate3d(-14%,9%,-50px)}
+  [data-side=right] .mark {transform:translate3d(32px,14px,-54px) rotate(9deg)}
+  [data-side=left] .mark {transform:translate3d(-32px,14px,-54px) rotate(-9deg)}
+  [data-side]:not([data-side=open]) .cover::before {transform:translateY(28%)}
+}
+
+/* On narrow screens the covers line up exactly. Keep the same sky
+   behind the changing type so the moon sets in one continuous motion. */
+@container work (width < 515px) {
+  .cover {background:none}
+  .cover::before,.cover::after {display:none}
+  .sky {
+    display:block;position:absolute;inset:0 0 auto;height:var(--cover-height);
+    pointer-events:none;--i:0;
+  }
+  .sky::before {transform:translateY(calc(var(--current) * 3.53%))}
+  @media(prefers-reduced-motion:no-preference) {
+    .sky::before {transition:transform var(--duration) var(--glide)}
+  }
+}

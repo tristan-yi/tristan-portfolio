@@ -1,0 +1,138 @@
+.home {
+  position: relative;
+  overflow: hidden;
+  height: max(440px, calc(100svh - 64px));
+  scroll-margin-top: 64px;
+  background: radial-gradient(ellipse 80% 31% at 49% 90%,#eba78c,transparent);
+}
+:global(.dark) .home {
+  color:#f7f3ed;
+  background: radial-gradient(ellipse 91% 27% at 52% 90%, #863226 0%, #45191a 51%, transparent 100%),
+              radial-gradient(ellipse 62% 55% at 50% 56%, #190e11, transparent 99%);
+}
+/* Fade the last few pixels of the roofs into the photo section. */
+:global(.dark) .home::after {
+  content:"";position:absolute;inset:auto 0 0;height:clamp(40px,6svh,72px);
+  background:linear-gradient(transparent,var(--background));pointer-events:none;
+}
+.home .down {z-index:1}
+.home [data-orbit] {
+  pointer-events:none;position:fixed;left:0;top:0;translate:-50% -50%;border-radius:50%;
+}
+.home [data-orbit] canvas {position:absolute;width:300%;height:300%;max-width:none;top:-100%;left:-100%}
+@media(prefers-reduced-motion:no-preference){
+  .home [data-orbit] canvas {transition:opacity .86s ease}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .home > canvas:last-of-type {transform:translateX(var(--city-shift,0px)) scaleX(1.024)}
+  .home > svg {transform:translateX(var(--roof-shift,0px));right:-13px}
+}
+.identity { position:absolute; top:37.5%; width:100%; text-align:center; pointer-events:none; }
+.name {
+  width:fit-content;
+  max-width:96%;
+  margin:0 auto;
+  font-size:clamp(4rem,min(max(13vw,8vw + 65px),18.5svh),14.5rem);
+  font-weight:700;
+  letter-spacing:-.055em;
+  line-height:1.03;
+  padding-right:.06em;
+  pointer-events:auto;
+}
+.subtitle { margin:clamp(14px,2.4svh,28px) 15px 0; font-size:clamp(1rem,1.75vw,1.8rem); letter-spacing:-.035em; opacity:.84; }
+.links { display:flex; justify-content:center; align-items:center; gap:clamp(1.4rem,3vw,3rem); margin-top:clamp(10px,2.2svh,24px); }
+.links a { display:inline-flex; gap:.23em; align-items:center; font-size:clamp(.94rem,1.35vw,1.35rem); font-weight:550; letter-spacing:-.02em; padding:10px 0; pointer-events:auto; }
+.links svg { width:1.05em; height:1.05em; stroke-width:1.8; opacity:.75; transition:transform .24s; }
+.links a:hover svg { transform:translate(2px,-3px); }
+.down { position:absolute; bottom:1.4rem; left:50%; transform:translateX(-50%); padding:12px; color:#f8ebe3; transition:translate .3s; }
+.down:hover { translate:0 4px; }
+@media(max-width:760px) {
+  .identity {top:38.5%}
+  .name {font-size:min(20vw,8vw + 65px,18.5svh)}
+  .subtitle {font-size:clamp(1rem,4.4vw,1.28rem);margin-top:1rem}
+  .links {gap:clamp(.8rem,5vw,1.6rem);margin-top:.72rem}
+  .links a {min-height:44px}
+}
+@media(max-height:690px) {
+  .identity {top:37%}
+  .name {font-size:min(19.5vw,8vw + 65px,16svh)}
+  .links {margin-top:.2rem}
+  .subtitle {margin-top:.5rem}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .home {height:max(280px,calc(100svh - 64px))}
+  .identity {top:32%}
+  .name {font-size:15svh}
+  .subtitle {font-size:1rem}
+  .links a {min-height:38px;padding:6px 0}
+  .down {bottom:0;padding:8px 12px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .identity {
+    animation:rise .9s cubic-bezier(.2,.75,.3,1) backwards;
+    opacity:var(--intro-visibility,1);
+    translate:0 calc((1 - var(--intro-visibility,1)) * 21px);
+  }
+  .home[data-intro-hidden] .identity :is(.name, a) {pointer-events:none}
+  .identity:focus-within {opacity:1}
+}
+@keyframes rise { from { opacity:0; transform:translateY(12px); } }
+@supports(animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .home {view-timeline-name:--moonset;}
+    .home > canvas:first-of-type {
+      animation:moonset ease-in-out both;
+      animation-timeline:--moonset;
+      animation-range:exit 0% exit 58%;
+    }
+    @keyframes moonset { to { translate:0 13%;opacity:0 } }
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .home [data-orbit] {position:absolute;top:-64px}
+}
+
+.home [data-moon] {transition:none;translate:-50% -50%;clip-path:inset(0 0 33% 0 round 50% 50% 0 0)}
+
+/* Keep the same disc on screen from the first frame to the nav marker. */
+.arrival {display:none;position:fixed;inset:0;height:100%;width:100%;pointer-events:none;z-index:75}
+@media(prefers-reduced-motion:no-preference) {
+  [data-arrival] > .arrival {display:block}
+  [data-arrival=boot]:has(main :target) > .arrival {display:none}
+  @keyframes uncover {to {visibility:hidden}}
+  [data-arrival=boot] > .arrival {
+    animation:uncover 0s 3.5s forwards;
+    background:radial-gradient(ellipse at 50% 43%,#3f1115 0%,#19090d 34%,#09090b 74%);
+  }
+  [data-arrival=flying] > .home::before {
+    content:"";position:absolute;inset:0;background:#09090b;
+    animation:dissolve .95s .98s ease-in-out both;
+  }
+  [data-arrival=flying] > .home [data-orbit] canvas {
+    animation:approach 2.36s both;transition:none;
+    transform-origin:50% 50%;
+  }
+  [data-arrival=flying] > .home > canvas:last-of-type,
+  [data-arrival=flying] > .home > svg {animation:skyline 1.23s 1s var(--glide) both}
+  [data-arrival=flying] > .home > svg {animation-delay:1.12s}
+  [data-arrival=flying] > .home :is(.name,.subtitle,.links,.down),
+  [data-arrival=flying] > nav:has(+ .arrival),
+  [data-arrival=flying] > .arrival ~ [data-corner-player] {
+    animation:emerge .76s 1.34s var(--glide) both;
+  }
+  [data-arrival=flying] > .home .subtitle {animation-delay:1.43s}
+  [data-arrival=flying] > .home .links {animation-delay:1.51s}
+  [data-arrival=flying] > .home .down {animation:fadeIn .64s 1.69s both}
+  [data-arrival=flying] > nav:has(+ .arrival),
+  [data-arrival=flying] > .arrival ~ [data-corner-player] {animation:fadeIn .68s 1.58s both}
+  @keyframes approach {
+    0% {transform:translateY(calc(11.5svh - 44px)) scale(1.58);opacity:.3;animation-timing-function:cubic-bezier(.26,.58,.42,1)}
+    40% {transform:translateY(calc(11.5svh - 44px)) scale(1.85);opacity:1;animation-timing-function:cubic-bezier(.5,.01,.14,1)}
+    100% {transform:none;opacity:1}
+  }
+  @keyframes dissolve {to{opacity:0}}
+  @keyframes fadeIn {from{opacity:0}}
+  @keyframes skyline {from{opacity:0;translate:0 42px}}
+  @keyframes emerge {from{opacity:0;translate:0 19px}}
+}

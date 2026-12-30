@@ -143,21 +143,21 @@ export function USAMapVisual({ visitedStates, onStateClick, cityMarkers = [], on
                     }}
                     style={{
                       default: {
-                        fill: isVisited ? "#10b981" : "#6b7280",
-                        stroke: "#1f2937",
+                        fill: isVisited ? "#ad4836" : "#504046",
+                        stroke: "#23191d",
                         strokeWidth: 0.75,
                         outline: "none",
                       },
                       hover: {
-                        fill: adminMode ? "#ef4444" : isVisited ? "#059669" : "#4b5563",
-                        stroke: "#8b5cf6",
+                        fill: adminMode ? "#ff9762" : isVisited ? "#ce5b43" : "#675056",
+                        stroke: "#ffd1a4",
                         strokeWidth: 2,
                         outline: "none",
                         cursor: adminMode ? "crosshair" : isVisited ? "pointer" : "default",
                       },
                       pressed: {
-                        fill: adminMode ? "#dc2626" : isVisited ? "#047857" : "#4b5563",
-                        stroke: "#8b5cf6",
+                        fill: adminMode ? "#dc2626" : isVisited ? "#c25038" : "#675056",
+                        stroke: "#ffd1a4",
                         strokeWidth: 2,
                         outline: "none",
                       },
@@ -194,10 +194,10 @@ export function USAMapVisual({ visitedStates, onStateClick, cityMarkers = [], on
                   <circle r={12} fill="transparent" />
                   
                   {/* Pin circle with pulse */}
-                  <circle r={isHovered ? 6 : 4} fill={isHovered ? "#dc2626" : "#ef4444"} stroke="white" strokeWidth={2} />
+                  <circle r={isHovered ? 6 : 4} fill={isHovered ? "#dc2626" : "#ff9762"} stroke="white" strokeWidth={2} />
                   <circle r={1.5} fill="white" />
                   {/* Pulse ring */}
-                  <circle r={4} fill="none" stroke="#ef4444" strokeWidth={1} opacity={0.5}>
+                  <circle r={4} fill="none" stroke="#ff9762" strokeWidth={1} opacity={0.5}>
                     <animate attributeName="r" from="4" to="12" dur="2s" repeatCount="indefinite" />
                     <animate attributeName="opacity" from="0.5" to="0" dur="2s" repeatCount="indefinite" />
                   </circle>
@@ -210,7 +210,7 @@ export function USAMapVisual({ visitedStates, onStateClick, cityMarkers = [], on
       
       {/* Single Tooltip - Priority to markers over states */}
       {hoveredMarker ? (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary to-purple-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-2xl z-[60] pointer-events-none border border-white/30 max-w-xs">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-[#421c1c] text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-2xl z-[60] pointer-events-none border border-white/30 max-w-xs">
           <div className="flex items-center gap-2 whitespace-nowrap">
             <MapPin className="h-4 w-4" />
             <span>{hoveredMarker}</span>

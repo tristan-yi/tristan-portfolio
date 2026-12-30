@@ -43,24 +43,24 @@ export function PhotographyGallery({ isOpen, onClose }: PhotographyGalleryProps)
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md overflow-y-auto">
+    <div role="dialog" aria-modal="true" aria-label="Photography" className="fixed inset-0 z-[80] bg-black/95 backdrop-blur-md overflow-y-auto">
       {/* Header */}
       <div className="sticky top-0 z-50 bg-black/80 backdrop-blur-lg border-b border-white/10">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-500/20">
-                <Camera className="h-6 w-6 text-purple-400" />
+              <div className="p-2 rounded-lg bg-orange-500/10">
+                <Camera className="h-6 w-6 text-[#f79a7c]" />
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-white">Photography</h2>
-                <p className="text-sm text-gray-400">Captured moments through my lens</p>
+                <p className="text-sm text-gray-400">China</p>
               </div>
             </div>
             <Button
               variant="ghost"
               size="icon"
-              onClick={onClose}
+              onClick={onClose} aria-label="Close gallery"
               className="rounded-full hover:bg-white/10 text-white"
             >
               <X className="h-6 w-6" />
@@ -69,12 +69,12 @@ export function PhotographyGallery({ isOpen, onClose }: PhotographyGalleryProps)
           
           {/* Camera Gear */}
           <div className="flex flex-wrap items-center gap-4 md:gap-6 text-sm">
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 hover:border-purple-500/50 transition-colors">
-              <span className="text-purple-400 font-semibold">Camera:</span>
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 hover:border-orange-500/50 transition-colors">
+              <span className="text-[#f79a7c] font-semibold">Camera:</span>
               <span className="text-gray-300">Canon R50</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 hover:border-purple-500/50 transition-colors">
-              <span className="text-purple-400 font-semibold">Lenses:</span>
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 hover:border-orange-500/50 transition-colors">
+              <span className="text-[#f79a7c] font-semibold">Lenses:</span>
               <div className="flex flex-wrap gap-2">
                 <span className="text-gray-300">Sigma 10-18mm f/2.8</span>
                 <span className="text-gray-400">•</span>
@@ -94,7 +94,7 @@ export function PhotographyGallery({ isOpen, onClose }: PhotographyGalleryProps)
               className="relative break-inside-avoid group cursor-pointer"
               onClick={() => setSelectedPhoto(idx)}
             >
-              <div className="relative overflow-hidden rounded-2xl shadow-2xl border border-white/10 hover:border-purple-500/50 transition-all duration-300 hover:scale-[1.02]">
+              <div className="relative overflow-hidden rounded-2xl shadow-2xl border border-white/10 hover:border-orange-500/50 transition-all duration-300 hover:scale-[1.02]">
                 {/* Overlay on hover */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex items-end justify-center pb-6">
                   <div className="flex items-center gap-2 text-white">
@@ -115,7 +115,7 @@ export function PhotographyGallery({ isOpen, onClose }: PhotographyGalleryProps)
                 <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 to-transparent">
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm">📍</span>
-                    <p className="text-purple-300 text-sm font-semibold">{photo.location}</p>
+                    <p className="text-orange-300 text-sm font-semibold">{photo.location}</p>
                   </div>
                 </div>
               </div>
@@ -184,7 +184,7 @@ export function PhotographyGallery({ isOpen, onClose }: PhotographyGalleryProps)
             <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/90 to-transparent rounded-b-lg">
               <div className="flex items-center justify-center gap-2">
                 <span className="text-xl">📍</span>
-                <p className="text-purple-300 text-xl font-bold">
+                <p className="text-orange-300 text-xl font-bold">
                   {photos[selectedPhoto].location}
                 </p>
               </div>

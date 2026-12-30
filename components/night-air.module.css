@@ -1,0 +1,84 @@
+.sky {position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}
+.sky span {
+  position:absolute;opacity:0;height:2px;translate:-100% 0;transform-origin:right center;
+  --tail:#ff7753;--core:#fff4d9;
+}
+.sky span:not(:first-child) {height:1.35px}
+.sky span:nth-child(even) {--tail:#ffbb82;--core:#fffaf1}
+.sky b {
+  position:absolute;right:0;top:0;width:2px;height:2px;opacity:0;
+  background:var(--core);border-radius:50%;box-shadow:0 0 4px 1px #ff925c99;
+}
+.sky span:first-child i::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 50%,#fff5df 98%);
+}
+.sky i,.sky span::before,.sky span::after {position:absolute;right:0;top:50%;translate:0 -50%;pointer-events:none}
+.sky i {
+  width:100%;height:100%;transform-origin:right center;
+  background:linear-gradient(90deg,transparent,var(--tail) 71%,var(--core));
+  clip-path:polygon(0 50%,100% 0,100% 100%);
+}
+.sky span::before {
+  content:"";width:56%;height:9px;opacity:.52;
+  background:radial-gradient(ellipse at right,var(--tail),transparent 74%);
+}
+.sky span::after {
+  content:"";height:180%;aspect-ratio:1;translate:50% -50%;
+  background:var(--core);border-radius:50%;
+  box-shadow:0 0 4px 1px #ffd6aeb0,0 0 13px 3px #ff805788;
+}
+.dawn {
+  --morning:0;
+  position:absolute;inset:auto 0 0;height:clamp(340px,40vw,510px);
+  overflow:hidden;pointer-events:none;z-index:-1;
+  background:linear-gradient(transparent 15%,#25192d66 43%,#623546 82%,#301820);
+}
+.dawn::before {
+  content:"";position:absolute;inset:0;opacity:var(--morning);
+  background:radial-gradient(ellipse 64% 50% at 63% 83%,#ffe2a5 1%,#ff9559 29%,#c4493a80 64%,transparent),
+    linear-gradient(transparent 12%,#93382c26 32%,#cc6653 79%,#441e24);
+}
+.sun {
+  position:absolute;left:63%;bottom:clamp(49px,6.6vw,92px);
+  width:clamp(100px,13vw,165px);aspect-ratio:1;border-radius:50%;translate:-50% 0;
+  background:linear-gradient(#fff6cb,#ffbb6b 66%,#fa6b3d);
+  box-shadow:0 0 40px #ffce86bc,0 0 124px #ff6a44c9;
+  transform:translateY(calc((1 - var(--morning)) * 105%));
+}
+.mist {
+  position:absolute;inset:0 -12%;opacity:var(--morning);
+  transform:translateX(calc((var(--morning) - 1) * 7%));
+  background:
+    radial-gradient(ellipse 21% 1.1% at 49% 69%,#ffb878a6,transparent),
+    radial-gradient(ellipse 28% 2.3% at 77% 72%,#ea725e9e,transparent),
+    radial-gradient(ellipse 32% 3% at 34% 77%,#ffc28c87,transparent),
+    radial-gradient(ellipse 23% 1.6% at 22% 63%,#ffc18540,transparent);
+}
+.dawn canvas {
+  position:absolute;inset:auto 0 0;width:100%;height:100%;
+  mask-image:linear-gradient(transparent,#000 40%);
+}
+@media(prefers-reduced-motion:reduce){.dawn {--morning:1}}
+@media(prefers-reduced-motion:reduce){.sky{display:none}}
+
+/* Two sparse layers stay in the hero, behind the red disc and the bats. */
+.stars {position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}
+:global(.dark) .stars {display:block}
+.stars::before,.stars::after {
+  content:"";position:absolute;top:0;left:0;width:1.5px;height:1.5px;
+  border-radius:50%;color:#ffe0c6;opacity:.56;
+  box-shadow:7vw 9svh,24vw 4svh,37vw 13svh,71vw 6svh,86vw 18svh,95vw 7svh,
+    15vw 23svh,4vw 39svh,81vw 36svh,93vw 51svh,21vw 55svh,9vw 63svh,72vw 67svh;
+}
+.stars::after {
+  width:1px;height:1px;color:#ffbba5;
+  box-shadow:12vw 5svh,19vw 16svh,32vw 8svh,49vw 3svh,64vw 9svh,88vw 3svh,
+    6vw 27svh,27vw 30svh,79vw 22svh,90vw 31svh,14vw 47svh,83vw 59svh,97vw 43svh,31vw 66svh;
+}
+@media(prefers-reduced-motion:no-preference){
+  .stars::before {animation:glimmer 4.2s ease-in-out infinite alternate}
+  .stars::after {animation:glimmer 2.7s -1.2s ease-in-out infinite alternate-reverse}
+  [data-intro-hidden] .stars::before,[data-intro-hidden] .stars::after {animation-play-state:paused}
+  @keyframes glimmer {from{opacity:.22}to{opacity:.74}}
+}

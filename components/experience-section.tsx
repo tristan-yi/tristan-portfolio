@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
+import { WorkDeck } from "./work-deck";
+import { CompanyCover } from "./company-cover";
 import { ExternalLink, Plus, Trash2, GripVertical } from "lucide-react";
-import Image from "next/image";
+import css from "./portfolio.module.css";
 import { EditableText } from "./editable-text";
 import { EditableImage } from "./editable-image";
 import { useAdmin } from "./admin-provider";
@@ -101,7 +102,7 @@ const defaultLeadership: Leadership[] = [
   },
 ];
 
-const SCROLL_PER_ITEM = 700;
+
 
 function parseCustomItems<T>(json: string | undefined): T[] {
   if (!json) return [];
@@ -109,10 +110,6 @@ function parseCustomItems<T>(json: string | undefined): T[] {
 }
 
 export function ExperienceSection() {
-  const outerRef = useRef<HTMLDivElement>(null);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [vh, setVh] = useState(800);
-  const [sectionVisible, setSectionVisible] = useState(false);
   const { isAdmin, getContent, setContent, overrides } = useAdmin();
 
   const customExps = parseCustomItems<Experience>(overrides["added_experiences"]);
@@ -164,13 +161,6 @@ export function ExperienceSection() {
     setContent("added_leadership", JSON.stringify(updated));
   };
 
-  useEffect(() => {
-    setVh(window.innerHeight);
-    const onResize = () => setVh(window.innerHeight);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
   const getExpKey = (exp: Experience, i: number) =>
     exp.isCustom ? `cexp.${exp.customId}` : `exp.${i}`;
 
@@ -183,330 +173,64 @@ export function ExperienceSection() {
   const leadDrag = useDragReorder(leadership, "lead_order", getLeadKey);
   const orderedLeadership = leadDrag.orderedItems;
 
-  const handleScroll = useCallback(() => {
-    const el = outerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const scrolled = -rect.top;
-    setSectionVisible(rect.top < vh * 0.5);
-    if (scrolled < 0) { setActiveIdx(0); return; }
-    const idx = Math.min(orderedExperiences.length - 1, Math.floor(scrolled / SCROLL_PER_ITEM));
-    setActiveIdx(idx);
-  }, [vh, orderedExperiences.length]);
-
-  useEffect(() => {
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [handleScroll]);
-
-  const totalHeight = SCROLL_PER_ITEM * orderedExperiences.length + vh;
+  function entry(item: Experience | Leadership, i: number) {
+    const lead = !("num" in item);
+    const key = lead ? getLeadKey(item, leadership.indexOf(item)) : getExpKey(item, experiences.indexOf(item));
+    const drag = lead ? leadDrag : expDrag;
+    const link = item.link;
+    const remove = lead ? removeLeadership : removeExperience;
+    const org = getContent(`${key}.org`, item.org);
+    const logo = <EditableImage contentKey={key+".logo"} defaultSrc={link?.logo || ""} alt="" className={css.logo} />;
+    return (
+      <article key={key} className={`${css.row} ${drag.overIdx === i && drag.dragIdx !== i ? "drag-over" : ""}`} {...(lead ? drag.bindDropTarget(i) : {})}>
+        {isAdmin && <>
+          <div className={css.handle} {...drag.bindDragHandle(i)}><GripVertical size={16}/></div>
+          {item.isCustom && <button aria-label={`Remove ${org}`} className={css.remove} onClick={() => remove(item.customId!)}><Trash2 size={13}/></button>}
+        </>}
+        {!lead && <CompanyCover name={getContent(key+".bgText",item.bgText || org)} hasLogo={!!getContent(key+".logo",link?.logo || "")}>{logo}</CompanyCover>}
+        <div data-line className={css.line}>
+          <div data-org className={css.org}>
+            {lead && logo}
+            <EditableText contentKey={`${key}.org`} defaultValue={item.org} as="h3" />
+          </div>
+          <div data-meta className={css.meta}>
+            {!lead && item.location && item.location !== "Location" && <EditableText contentKey={key+".location"} defaultValue={item.location} className={css.date} />}
+            <EditableText contentKey={`${key}.date`} defaultValue={item.date} className={css.date}/>
+            {link?.href && link.href !== "#" && <a className={css.jump} aria-label={`Visit ${org}`} href={link.href} target="_blank" rel="noopener noreferrer"><ExternalLink size={16}/></a>}
+          </div>
+        </div>
+        <EditableText contentKey={`${key}.role`} defaultValue={item.role} as="p" className={css.role}/>
+        <EditableText contentKey={`${key}.desc`} defaultValue={item.description} as="p" className={css.copy} multiline/>
+      </article>
+    );
+  }
 
   return (
     <>
-      {/* Desktop: sticky scroll-locked columns */}
-      <div ref={outerRef} className="relative hidden md:block" style={{ height: totalHeight }}>
-        <div className="sticky top-0 h-screen flex items-center">
-          <div
-            className="w-full px-6 lg:px-10 transition-opacity duration-500"
-            style={{ opacity: sectionVisible ? 1 : 0 }}
-          >
-            <div className="flex items-baseline gap-4 mb-6">
-              <div>
-                <EditableText contentKey="section.experience.label" defaultValue="Experience" as="p" className="text-base uppercase tracking-[0.2em] text-muted-foreground/50 mb-2" />
-                <EditableText contentKey="section.experience.title" defaultValue="Work" as="h2" className="text-5xl sm:text-6xl font-bold text-foreground" />
-              </div>
-              {isAdmin && (
-                <button
-                  onClick={addExperience}
-                  className="ml-4 p-2 rounded-lg border border-dashed border-primary/40 text-primary/60 hover:text-primary hover:border-primary transition-colors"
-                  title="Add experience"
-                >
-                  <Plus className="h-5 w-5" />
-                </button>
-              )}
-            </div>
-
-            <div className="flex gap-[2px] h-[70vh] max-h-[580px] rounded-xl overflow-hidden">
-              {orderedExperiences.map((exp, i) => {
-                const isActive = i === activeIdx;
-                const origIdx = experiences.indexOf(exp);
-                const key = getExpKey(exp, origIdx);
-                const orgDisplay = getContent(`${key}.org`, exp.org);
-                return (
-                  <div
-                    key={key}
-                    className={`relative overflow-hidden cursor-pointer ${expDrag.overIdx === i && expDrag.dragIdx !== i ? "drag-over" : ""}`}
-                    {...expDrag.bind(i)}
-                    style={{
-                      flex: isActive ? 6 : 0.8,
-                      transition: "flex 1s cubic-bezier(0.16, 1, 0.3, 1)",
-                    }}
-                    onClick={() => setActiveIdx(i)}
-                  >
-                    <div className="absolute inset-0 bg-[#161616]" />
-
-                    <div
-                      className="absolute inset-0 panel-dots"
-                      style={{ opacity: isActive ? 1 : 0, transition: "opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1)" }}
-                    />
-
-                    <div
-                      className="absolute left-0 top-0 bottom-0 w-[2px] z-10"
-                      style={{
-                        opacity: isActive ? 1 : 0,
-                        background: "linear-gradient(180deg, transparent 10%, rgba(255,255,255,0.5) 50%, transparent 90%)",
-                        transition: "opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
-                      }}
-                    />
-
-                    <EditableText
-                      contentKey={`${key}.bgText`}
-                      defaultValue={exp.bgText}
-                      as="span"
-                      className="absolute top-8 left-0 right-0 text-center text-[5rem] font-black text-white/[0.025] select-none leading-none tracking-tighter whitespace-nowrap overflow-hidden"
-                      adminClassName="ghost-text"
-                    />
-
-                    {/* Collapsed */}
-                    <div
-                      className="absolute inset-0 flex flex-col items-center justify-end pb-6 gap-3"
-                      style={{
-                        opacity: isActive ? 0 : 1,
-                        pointerEvents: isActive ? "none" : "auto",
-                        transition: "opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
-                      }}
-                    >
-                      <div className="w-8 h-8 rounded-md bg-white/[0.06] border border-white/[0.1] flex items-center justify-center overflow-hidden">
-                        <EditableImage
-                          contentKey={`${key}.logo`}
-                          defaultSrc={exp.link?.logo || ""}
-                          alt={exp.link?.label || exp.org}
-                          className="w-5 h-5 object-contain"
-                        />
-                      </div>
-                      <div className="writing-vertical-lr rotate-180">
-                        <span className="text-[11px] font-medium tracking-widest uppercase text-white/40 whitespace-nowrap">
-                          {orgDisplay}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Expanded */}
-                    <div
-                      className="absolute inset-0 flex flex-col"
-                      style={{
-                        opacity: isActive ? 1 : 0,
-                        pointerEvents: isActive ? "auto" : "none",
-                        transform: isActive ? "translateY(0) scale(1)" : "translateY(24px) scale(0.98)",
-                        transition: "opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
-                      }}
-                    >
-                      <div className="flex-1 relative p-8">
-                        <div className="absolute bottom-6 left-8">
-                          <div className="w-14 h-14 rounded-lg bg-white/[0.06] border border-white/[0.1] flex items-center justify-center overflow-hidden">
-                            <EditableImage
-                              contentKey={`${key}.logo`}
-                              defaultSrc={exp.link?.logo || ""}
-                              alt={exp.link?.label || exp.org}
-                              className="w-10 h-10 object-contain"
-                            />
-                          </div>
-                        </div>
-                        {isAdmin && (
-                          <div className="absolute top-4 right-4 flex items-center gap-1.5">
-                            <div className="drag-handle p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors">
-                              <GripVertical className="h-4 w-4 text-white/40" />
-                            </div>
-                            {exp.isCustom && (
-                              <button
-                                onClick={(e) => { e.stopPropagation(); removeExperience(exp.customId!); }}
-                                className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
-                                title="Remove experience"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="bg-[#111111] border-t border-white/[0.08] p-6 lg:p-8">
-                        <p className="text-sm uppercase tracking-[0.25em] text-white/40 mb-1 font-mono">
-                          {exp.num}
-                        </p>
-                        <EditableText
-                          contentKey={`${key}.org`}
-                          defaultValue={exp.org}
-                          as="h3"
-                          className="text-4xl font-bold text-white"
-                        />
-
-                        <EditableText
-                          contentKey={`${key}.role`}
-                          defaultValue={exp.role}
-                          as="h4"
-                          className="text-xl font-semibold text-white/80 mt-3 border-b border-white/15 pb-1 inline-block"
-                        />
-
-                        <EditableText
-                          contentKey={`${key}.desc`}
-                          defaultValue={exp.description}
-                          as="p"
-                          className="text-xl text-white/60 mt-3 leading-relaxed"
-                          multiline
-                        />
-
-                        <div className="mt-4 flex items-center justify-between">
-                          <EditableText
-                            contentKey={`${key}.date`}
-                            defaultValue={exp.date}
-                            as="span"
-                            className="text-base font-mono text-white/40"
-                          />
-                          {exp.link && (
-                            <a href={exp.link.href} target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-white transition-colors">
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Dot nav */}
-            <div className="flex justify-center gap-2 mt-5">
-              {orderedExperiences.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setActiveIdx(i)}
-                  className={`rounded-full transition-all duration-500 ${
-                    i === activeIdx ? "w-8 h-1.5 bg-foreground" : "w-1.5 h-1.5 bg-muted-foreground/20 hover:bg-muted-foreground/40"
-                  }`}
-                />
-              ))}
-            </div>
+      <WorkDeck
+        title={<>
+          <EditableText contentKey="section.experience.title" defaultValue="where i've worked" as="h2" className={css.title}/>
+          {isAdmin && <button className={css.plus} aria-label="Add experience" onClick={addExperience}><Plus size={16}/></button>}
+        </>}
+        panels={orderedExperiences.map((item,i) => {
+          const id=getExpKey(item, experiences.indexOf(item));
+          return {
+            id,
+            name: getContent(id+".org", item.org),
+            logo: getContent(id+".logo", item.link?.logo || ""),
+            content: entry(item,i),
+            drag: expDrag.bindDropTarget(i),
+          };
+        })}
+      />
+      <div id="leadership" className={`${css.story} ${css.leads}`}>
+        <header className={css.rail}>
+          <div>
+            <EditableText contentKey="section.leadership.title" defaultValue="leadership" as="h2" className={css.subhead}/>
+            {isAdmin && <button className={css.plus} aria-label="Add leadership" onClick={addLeadership}><Plus size={16}/></button>}
           </div>
-        </div>
-      </div>
-
-      {/* Mobile: stacked panels */}
-      <div className="md:hidden px-4">
-        <div className="flex items-center gap-3 mb-2">
-          <EditableText contentKey="section.experience.label" defaultValue="Experience" as="p" className="text-sm uppercase tracking-[0.2em] text-muted-foreground/50" />
-          {isAdmin && (
-            <button onClick={addExperience} className="p-1 rounded border border-dashed border-primary/40 text-primary/60 hover:text-primary hover:border-primary transition-colors">
-              <Plus className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-        <EditableText contentKey="section.experience.title" defaultValue="Work" as="h2" className="text-3xl sm:text-5xl font-bold text-foreground mb-6" />
-        <div className="space-y-5">
-          {orderedExperiences.map((exp, i) => {
-            const origIdx = experiences.indexOf(exp);
-            const key = getExpKey(exp, origIdx);
-            return (
-              <div key={key} className={`rounded-xl overflow-hidden relative ${expDrag.overIdx === i && expDrag.dragIdx !== i ? "drag-over" : ""}`} {...expDrag.bind(i)}>
-                {isAdmin && (
-                  <div className="absolute top-2 left-2 z-20 drag-handle p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors">
-                    <GripVertical className="h-4 w-4 text-white/50" />
-                  </div>
-                )}
-                {isAdmin && exp.isCustom && (
-                  <button
-                    onClick={() => removeExperience(exp.customId!)}
-                    className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                )}
-                <div className="relative h-32 bg-[#161616]">
-                  <div className="absolute inset-0 panel-dots" />
-                  <EditableText
-                    contentKey={`${key}.bgText`}
-                    defaultValue={exp.bgText}
-                    as="span"
-                    className="absolute inset-0 flex items-center justify-center text-[3rem] font-black text-white/[0.025] select-none leading-none tracking-tighter"
-                    adminClassName="ghost-text"
-                  />
-                  <div className="absolute bottom-3 left-4">
-                    <div className="w-11 h-11 rounded-lg bg-white/[0.06] border border-white/[0.1] flex items-center justify-center overflow-hidden">
-                      <EditableImage
-                        contentKey={`${key}.logo`}
-                        defaultSrc={exp.link?.logo || ""}
-                        alt={exp.link?.label || exp.org}
-                        className="w-8 h-8 object-contain"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="p-4 sm:p-5 border border-t-0 border-border bg-card rounded-b-xl">
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/40 mb-1">{exp.num}</p>
-                  <EditableText contentKey={`${key}.org`} defaultValue={exp.org} as="h3" className="text-2xl sm:text-3xl font-bold text-foreground" />
-                  <EditableText contentKey={`${key}.role`} defaultValue={exp.role} as="h4" className="text-base sm:text-lg font-semibold text-foreground mt-2 border-b border-foreground/20 pb-1 inline-block" />
-                  <EditableText contentKey={`${key}.desc`} defaultValue={exp.description} as="p" className="text-base sm:text-lg text-muted-foreground mt-2 leading-relaxed" multiline />
-                  <div className="mt-3 flex items-center justify-between">
-                    <EditableText contentKey={`${key}.date`} defaultValue={exp.date} as="span" className="text-sm font-mono text-muted-foreground/40" />
-                    {exp.link && (
-                      <a href={exp.link.href} target="_blank" rel="noopener noreferrer" className="text-muted-foreground/40 hover:text-foreground transition-colors p-1">
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Leadership */}
-      <div className="mx-auto px-4 sm:px-6 lg:px-10 mt-10">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-baseline gap-4 mb-2">
-          <EditableText contentKey="section.leadership.label" defaultValue="Involvement" as="p" className="text-base uppercase tracking-[0.2em] text-muted-foreground/50" />
-          {isAdmin && (
-            <button onClick={addLeadership} className="p-1 rounded border border-dashed border-primary/40 text-primary/60 hover:text-primary hover:border-primary transition-colors">
-              <Plus className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-        <EditableText contentKey="section.leadership.title" defaultValue="Leadership" as="h2" className="text-3xl sm:text-5xl md:text-6xl font-bold text-foreground mb-6 sm:mb-8" />
-        <div className="grid gap-px sm:grid-cols-2 border border-border rounded-lg overflow-hidden">
-          {orderedLeadership.map((l, i) => {
-            const origIdx = leadership.indexOf(l);
-            const key = getLeadKey(l, origIdx);
-            return (
-              <div key={key} className={`bg-card p-4 sm:p-6 flex flex-col relative ${leadDrag.overIdx === i && leadDrag.dragIdx !== i ? "drag-over" : ""}`} {...leadDrag.bind(i)}>
-                {isAdmin && (
-                  <div className="absolute top-3 left-3 drag-handle p-1.5 rounded-lg bg-muted hover:bg-muted-foreground/20 transition-colors z-10">
-                    <GripVertical className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                )}
-                {isAdmin && l.isCustom && (
-                  <button
-                    onClick={() => removeLeadership(l.customId!)}
-                    className="absolute top-3 right-3 p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                )}
-                <EditableText contentKey={`${key}.date`} defaultValue={l.date} as="p" className="text-sm sm:text-base font-mono text-muted-foreground/50 mb-2 sm:mb-3" />
-                <EditableText contentKey={`${key}.role`} defaultValue={l.role} as="h4" className="text-xl sm:text-2xl font-semibold text-foreground" />
-                <EditableText contentKey={`${key}.org`} defaultValue={l.org} as="p" className="text-base sm:text-lg text-muted-foreground mb-2 sm:mb-3" />
-                <EditableText contentKey={`${key}.desc`} defaultValue={l.description} as="p" className="text-base sm:text-lg text-muted-foreground flex-1 leading-relaxed" multiline />
-                <a href={l.link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 mt-4 text-sm text-muted-foreground hover:text-foreground transition-colors self-start">
-                  <EditableImage contentKey={`${key}.logo`} defaultSrc={l.link.logo} alt={l.link.label} className="h-5 w-auto" />
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+        </header>
+        <div className={css.list}>{orderedLeadership.map(entry)}</div>
       </div>
     </>
   );
